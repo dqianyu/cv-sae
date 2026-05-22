@@ -1,0 +1,17 @@
+# Data and results are not tracked (too large; DHS microdata cannot be redistributed)
+Zambia_data/
+Zambia_results/
+
+# Generated plots
+plot/
+
+# R session / output artifacts
+.Rhistory
+.RData
+.RDataTmp
+.Rproj.user/
+*.qs
+*.rds
+
+# OS
+.DS_Store
