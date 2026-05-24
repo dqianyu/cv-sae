@@ -13,8 +13,9 @@ plot/
 *.qs
 *.rds
 
-# Local notes (not for distribution)
+# Local notes and dev scripts (not for distribution)
 UNUSED_FUNCTIONS.md
+code/test_figures.R
 
 # OS
 .DS_Store

@@ -1,7 +1,6 @@
 # On cross-validation for small area estimators — reproduction code
 
-Code accompanying *"On cross-validation for small area estimators"* (Dong & Li).
-All numerical results are based on the 2024 Zambia DHS.
+Code and data for *"On cross-validation for small area estimators"* (Dong & Li).
 
 ## Repository layout
 
@@ -11,12 +10,12 @@ code/
   simulation/        modeling + data-prep for the design-based simulation study
   realdata/          modeling for the real-data application
   figures/           plotting code; see code/figures/_setup.R for shared config
-    _setup.R         libraries, CONFIG paths, helper sources (sourced by every figure script)
+    _setup.R         libraries, CONFIG paths, helper sources
     reusable/        scripts parametrized by `d` (sample-size setting)
     one_off/         scripts for a single figure / setting
     real_data/       scripts that consume the 2024 Zambia DHS directly
   test_figures.R     smoke test — sources every figure script under tryCatch
-Zambia_data/         INPUT data (git-ignored — see Data access below)
+Zambia_data/         Input data, can be produced following Data access (git-ignored)
 Zambia_results/      simulation outputs + fitted real-data models (git-ignored)
 plot/                rendered figures (git-ignored)
 manuscript/          paper + supplementary PDFs
@@ -66,7 +65,7 @@ Used to build the simulation sampling frame (one pixel per enumeration area).
 
 ## Run order
 
-### Simulation study (Main §4.2, Supp B–F)
+### Simulation study (Main §4.2, Supp S2–S6.1)
 
 1. `code/simulation/get_ED_LITR_W_LIT.R` — downloads DHS, builds
    `basic.Rdata` + indicator data.
@@ -75,29 +74,31 @@ Used to build the simulation sampling frame (one pixel per enumeration area).
 3. `code/simulation/get_data_ZM.R` — draws synthetic surveys for one `d`
    setting; writes to `Zambia_data/<d>/`.
 4. `code/simulation/sim_province_ad1.R` — province-level (admin-1) simulation.
-   Re-run with `d="LIT-3050"` (Main §4.2 + Supp B/C), then `d="LIT-3040"`
-   (Supp D/E).
+   Re-run with `d="LIT-3050"` (Main §4.2 + Supp S2/S3), then `d="LIT-3040"`
+   (Supp S4/S5).
 5. `code/simulation/sim_district_ad2.R` — district-level (admin-2) simulation
-   with `d="LIT-3060-ad2"`; Supp F.1.
+   with `d="LIT-3060-ad2"`; Supp S6.1.
 6. `code/simulation/loao_simulation.R` — leave-one-area-out comparison;
    Main Fig 5.
 
-### Real-data application (Main §4.3, Supp F.2, G)
+### Real-data application (Main §4.3, Supp S6.2, S7)
 
 7. `code/realdata/fit_real_data.R` — fits all admin-1 and admin-2 models for
    female literacy; writes three `.qs` bundles to `Zambia_results/` consumed
-   by the figure scripts (Section 4.3 + Supp F.2).
-8. `code/realdata/loao_realdata.R` — LOAO on real data; Supplement G.
+   by the figure scripts (Section 4.3 + Supp S6.2).
+8. `code/realdata/loao_realdata.R` — LOAO on real data; Supplement S7.
 
 
-### Plot
-9. Detail in /code/figures/PLOT_MENU.md
+
+### Figures
+
+Every script in `code/figures/{reusable,one_off,real_data}/` starts with
+`source(here::here("code", "figures", "_setup.R"))` and a `PRE-SPECIFICATION`
+block. Set `d` and any other knobs at the top, then `Rscript` the file.
+Rendered PDFs / PNGs go to `plot/`. 
+
+Manuscript figure cross-reference in code/figures/PLOT_MENU.md
 
 
-## Reproducibility note
 
 
-- Each figure script starts with a `PRE-SPECIFICATION` block exposing `d`,
-  `nn` / `n_keep`, `admin_col`, and `method` where applicable.
-- The `reusable/` figure scripts are parametrized by `d`; rerun with a
-  different `d` to get the corresponding sample-size variant.
