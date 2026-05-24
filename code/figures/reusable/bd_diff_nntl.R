@@ -1,10 +1,13 @@
+source(here::here("code", "figures", "_setup.R"))
 
+# PRE-SPECIFICATION — sample-size setting
+d             <- "LIT-3050"
+res_path_note <- file.path(CONFIG$zm_res_path, d)
 # =============================================================================
 # PRE-SPECIFICATION — set these before running
 # =============================================================================
 nn        <- 50               # cap on number of simulation replicates to keep
 admin_col <- "admin1.name"    # "admin1.name" (province) | "admin2.name.full" (district)
-method    <- "cluster"        # this script uses cluster-level CV
 # =============================================================================
 
 ##### m3-m1
@@ -93,7 +96,7 @@ out_1_13 <- get_bd_pair_59(
   bd_col     = "bd_vardiff",
   pair_label = pair_label,
   aggregate=TRUE
-) %>% filter(method == "cluster")
+) %>% filter(method == "household")
 out_1_13$diff.adj.w=-out_1_13$diff.adj.w
 pop <- S0[, c(admin_col, "population")]
 
@@ -110,12 +113,12 @@ cv5f_long <- cvlong15f(D2, L2, pop = pop, admin_col = admin_col)
 
 
 pairwise_agg_truth13 <- make_pairwise_plots_from_oracle(
-  cv5f_long %>% dplyr::filter(method == "cluster"),
+  cv5f_long %>% dplyr::filter(method == "household"),
   oracle_long,
   bd = NULL,
   truth_col = "wmean_se",
   score_col = "score_w",
-  methods_keep = "cluster",
+  methods_keep = "household",
   models_use = c("M1", "M3")
 )
 
@@ -244,17 +247,17 @@ out_1_12 <- get_bd_pair_59(
   bd_col     = "bd_vardiff",
   pair_label = pair_label,
   aggregate=TRUE
-) %>% filter(method == "cluster")
+) %>% filter(method == "household")
 out_1_12$diff.adj.w=-out_1_12$diff.adj.w
 
 
 pairwise_agg_truth12 <- make_pairwise_plots_from_oracle(
-  cv5f_long %>% dplyr::filter(method == "cluster"),
+  cv5f_long %>% dplyr::filter(method == "household"),
   oracle_long,
   bd = NULL,
   truth_col = "wmean_se",
   score_col = "score_w",
-  methods_keep = "cluster",
+  methods_keep = "household",
   models_use = c("M1", "M2")
 )
 
@@ -298,7 +301,7 @@ com<-m13/m12
 
 
 
-ggsave(file.path(CONFIG$plot_dir, paste0(d,"bd_diff_nntl_cluster.pdf")), plot = com,
+ggsave(file.path(CONFIG$plot_dir, paste0(d,"bd_diff_nntl.pdf")), plot = com,
        width = 7, height = 7, units = "in", dpi = 300)
 
 

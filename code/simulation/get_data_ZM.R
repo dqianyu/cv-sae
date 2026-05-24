@@ -23,9 +23,8 @@ pop_cluster_set <- readRDS(here(data_path, "pop_cluster_set.rds"))
 load(here(data_path, "poly.adm.RData"))
 
 
-# Load GATES basic.Rdata for XX and other objects
-source_path <- "/Users/qianyudong/Dropbox/binary_code/pcg/GATES"
-results_path <- file.path(source_path, "Gates-results/Results", "Zambia", 2024)
+# Load basic.Rdata for XX and other objects
+results_path <- here::here("Zambia_data", "ED_LITR_W_LIT", "2024")
 load(file.path(results_path, "basic.Rdata"))
 
 

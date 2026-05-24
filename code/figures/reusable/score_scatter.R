@@ -1,4 +1,8 @@
+source(here::here("code", "figures", "_setup.R"))
 
+# PRE-SPECIFICATION — sample-size setting
+d             <- "LIT-3050"
+res_path_note <- file.path(CONFIG$zm_res_path, d)
 # =============================================================================
 # PRE-SPECIFICATION — set these before running
 # =============================================================================

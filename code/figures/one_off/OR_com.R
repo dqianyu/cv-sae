@@ -1,4 +1,8 @@
+source(here::here("code", "figures", "_setup.R"))
 
+# PRE-SPECIFICATION — sample-size setting
+d             <- "LIT-3050"
+res_path_note <- file.path(CONFIG$zm_res_path, d)
 # =============================================================================
 # PRE-SPECIFICATION — set these before running
 # =============================================================================
@@ -68,15 +72,15 @@ n50<-print(
 
 
 
-base_path<-"/Users/qianyudong/Dropbox/binary_code/pcg/modelcomparisonnew/Zambia_results"
+base_path <- CONFIG$zm_res_path
 make_scatter_plot <- function(
     admin_col,
     d        = "LIT-3050",
     method   = "household",
     n_keep   = 50
 ) {
-  
-  base_path="/Users/qianyudong/Dropbox/binary_code/pcg/modelcomparisonnew/Zambia_results"
+
+  base_path <- CONFIG$zm_res_path
   res_path_note <- file.path(base_path, d)
   
   # ── Load the right pair of data files ──────────────────────────────────────

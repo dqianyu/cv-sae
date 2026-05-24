@@ -1,3 +1,5 @@
+source(here::here("code", "figures", "_setup.R"))
+
 
 intervalPlot1 <- function(admin = 0, compare = FALSE, model = NULL, group = FALSE,
                          sort_by = NULL, decreasing = FALSE, facet = TRUE) {
@@ -233,20 +235,18 @@ source(here("code", "helpers", "help.real.R"))
 # =============================================================================
 # PRE-SPECIFICATION — set these before running
 # =============================================================================
-indicator <- "ED_LITR_W_LIT"  # DHS indicator code (women who are literate)
-# source_path: path to the sibling GATES repo holding `basic.Rdata` etc.
-source_path <- "/Users/qianyudong/Dropbox/binary_code/pcg/GATES"
+indicator <- CONFIG$zm_indicator  # DHS indicator code (women who are literate)
 # =============================================================================
 
 # Paths
-source_path  <- "/Users/qianyudong/Dropbox/binary_code/pcg/GATES"
-results_path <- file.path(source_path, "Gates-results/Results", "Zambia", 2024)
-res_path     <- here("Zambia_results")
-data_path    <- here("Zambia_data")
-plot.path    <- "/Users/qianyudong/Dropbox/binary_code/pcg/modelcomparisonnew/plot"
+results_path <- CONFIG$zm_indicator_dir
+res_path     <- CONFIG$zm_res_path
+data_path    <- CONFIG$zm_data_path
+plot.path    <- CONFIG$plot_dir
 
-# Spatial objects
-load(here(data_path, "poly.adm.RData"))
+# Spatial objects: geo (cluster GPS) from basic.Rdata; polygons from poly.adm.RData
+load(file.path(results_path, "basic.Rdata"))  # geo
+load(here(data_path, "poly.adm.RData"))        # poly.adm1, poly.adm2
 
 # Admin info
 cluster.info <- surveyPrev::clusterInfo(geo = geo, poly.adm1 = poly.adm1, poly.adm2 = poly.adm2)
@@ -256,15 +256,27 @@ admin.info1  <- surveyPrev::adminInfo(poly.adm = poly.adm1, admin = 1,
 # =============================================================================
 # Load models
 # =============================================================================
-indicator   <- "ED_LITR_W_LIT"
-model_file2 <- file.path(res_path, paste0(indicator, "_models_ad1m1m3.qs"))
-models      <- qs::qread(model_file2)
-list2env(models, envir = .GlobalEnv)
+indicator <- "ED_LITR_W_LIT"
 
-# NOTE: int_real references M1, M2, M3 — alias from loaded M11, M21, M31
+# Admin-1 CV bundle: DD, M11, M21, M31, M11c/M21c/M31c, M11h/M21h/M31h
+models_ad1 <- qs::qread(file.path(res_path, paste0(indicator, "_models_ad1m1m3.qs")))
+list2env(models_ad1, envir = .GlobalEnv)
+
+# Aliases used in intervalPlot and compute_out calls below
 M1 <- M11
 M2 <- M21
 M3 <- M31
+
+# Admin-2 bundle: DD, M1, M2, M3, M1c/M2c/M3c, M1h/M2h/M3h
+# Rename with "2" suffix to avoid clobbering admin-1 objects
+models_ad2 <- qs::qread(file.path(res_path, paste0(indicator, "_models_ad2_2024_three.qs")))
+DD2  <- models_ad2$DD
+M12  <- models_ad2$M1
+M22  <- models_ad2$M2
+M32  <- models_ad2$M3
+M12h <- models_ad2$M1h
+M22h <- models_ad2$M2h
+M32h <- models_ad2$M3h
 
 # =============================================================================
 # Plot 1: int_real6.pdf
@@ -340,7 +352,7 @@ ggsave(file.path(plot.path, "final_plot_real1.pdf"), plot = final_plot,
 # =============================================================================
 # Plot 3: int_real6_ad2.pdf (Admin 2)
 # =============================================================================
-int_real_ad2 <- intervalPlot(
+int_real_ad2 <- intervalPlot1(
   admin = 2, group = FALSE, compare = TRUE,facet = FALSE,
   decreasing = TRUE, sort_by = "Direct estimates",
   model = list(

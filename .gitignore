@@ -13,5 +13,8 @@ plot/
 *.qs
 *.rds
 
+# Local notes (not for distribution)
+UNUSED_FUNCTIONS.md
+
 # OS
 .DS_Store

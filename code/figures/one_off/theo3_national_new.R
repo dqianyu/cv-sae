@@ -1,3 +1,9 @@
+source(here::here("code", "figures", "_setup.R"))
+
+# PRE-SPECIFICATION — sample-size setting
+d             <- "LIT-3050"
+res_path_note <- file.path(CONFIG$zm_res_path, d)
+
 library(dplyr)
 library(ggplot2)
 
@@ -6,7 +12,6 @@ library(ggplot2)
 # =============================================================================
 n_keep    <- 50               # cap on number of simulation replicates to keep
 admin_col <- "admin1.name"    # "admin1.name" (province) | "admin2.name.full" (district)
-method    <- "cluster"        # this script uses cluster-level CV
 # =============================================================================
 
 # ----------------------------
@@ -25,8 +30,8 @@ n_keep <- 50
 
 D1 <- D1[D1$nn <= n_keep, ]
 L1 <- L1[L1$nn <= n_keep, ]
-L2 <- L2[L2$nn <= n_keep&  L2$method=="cluster",]
-D2 <- D2[D2$nn <= n_keep&  L2$method=="cluster",]
+L2 <- L2[L2$nn <= n_keep&  L2$method=="household",]
+D2 <- D2[D2$nn <= n_keep&  L2$method=="household",]
 
 
 
@@ -87,11 +92,24 @@ get_theo_pair <- function(models_use) {
     model_a    = model_a,
     model_b    = model_b,
     admin_col  = admin_col,
-    bd_col     = "bd_vardiff",
+    bd_col     = "bd_totalpost",
     pair_label = pair_label,
     aggregate  = TRUE
   ) %>%
-    filter(method == "cluster")
+    filter(method == "household")
+  
+  
+  out_2 <- get_bd_pair_59(
+    D1 = D1, L1 = L1, D2 = D2, L2 = L2, S0 = S0,
+    long_var, long_V1, long_V2,
+    model_a    = model_a,
+    model_b    = model_b,
+    admin_col  = admin_col,
+    bd_col     = "bd51",
+    pair_label = pair_label,
+    aggregate  = TRUE
+  ) %>%
+    filter(method == "household")
   
   lf_a <- get_lf(
     D22 = D2[D2$model == model_a, ],
@@ -110,9 +128,11 @@ get_theo_pair <- function(models_use) {
   cov_by_grp_a <- get_cov_by_grp(lf_a, admin_col = admin_col)
   areas <- unique(cov_by_grp_a[[admin_col]])
   
-  results_more <- compute_results_more(lf_a, lf_b, areas, "cluster")
+  results_more <- compute_results_more(lf_a, lf_b, areas, "household")
   
   list(
+    bd5      = out_2$final,
+    theo_ei5 = abs(mean(results_more$theo_EI)),
     bd      = out_1$final,
     theo_ei = abs(mean(results_more$theo_ei)),
     label   = paste(model_a, "vs", model_b)
@@ -160,10 +180,44 @@ theo
 
 
 
-ggsave(file.path(CONFIG$plot_dir, "theo3_national.pdf"), plot = theo,
+ggsave(file.path(CONFIG$plot_dir, "theo3_national_new.pdf"), plot = theo,
        width = 8, height = 6, units = "in", dpi = 300)
 
 
+
+# ----------------------------
+# Step 3: build data for theo plot
+# ----------------------------
+plot_df <- bind_rows(
+  data.frame(value = res12$bd5, group = res12$label),
+  data.frame(value = res13$bd5, group = res13$label)
+)
+
+theo_df <- data.frame(
+  group = c(res12$label, res13$label),
+  theo  = c(res12$theo_ei5, res13$theo_ei5)
+)
+# ----------------------------
+# Step 4: theo plot
+# ----------------------------
+theo <- ggplot(plot_df, aes(x = "", y = value)) +
+  geom_boxplot(fill = "lightblue", width = 0.4, outlier.size = 1) +
+  geom_point(
+    data = theo_df,
+    aes(x = "", y = theo),
+    color = "red", shape = 18, size = 4
+  ) +
+  facet_wrap(~ group) +
+  labs(title = "", x = "", y = "", tag = "") +
+  theme_bw()
+
+theo
+
+
+
+
+ggsave(file.path(CONFIG$plot_dir, "theo3_national_bd5.pdf"), plot = theo,
+       width = 8, height = 6, units = "in", dpi = 300)
 
 
 
@@ -253,7 +307,7 @@ ggsave(file.path(CONFIG$plot_dir, "theo3_national.pdf"), plot = theo,
     bd_col     = "bd_vardiff",
     pair_label = pair_label,
     aggregate=TRUE
-  ) %>% filter(method == "cluster")
+  ) %>% filter(method == "household")
   
   # ggplot(out_1, aes(x = abs(diff.adj), y = final)) +
   #   geom_point(alpha = 0.7) +
@@ -285,9 +339,10 @@ ggsave(file.path(CONFIG$plot_dir, "theo3_national.pdf"), plot = theo,
   cov_by_grp_M2 <- get_cov_by_grp(lf_M2, admin_col = admin_col)
   areas <- unique(cov_by_grp_M1[[admin_col]])
   
-  results_more13 <- compute_results_more(lf_M1, lf_M2, areas, "cluster")
+  results_more13 <- compute_results_more(lf_M1, lf_M2, areas, "household")
   
   
+  theo_bd13<-abs(mean(results_more13$bd_theo))
   
   
   theo_ei13<-abs(mean(results_more13$theo_ei))
@@ -388,7 +443,7 @@ ggsave(file.path(CONFIG$plot_dir, "theo3_national.pdf"), plot = theo,
     bd_col     = "bd_vardiff",
     pair_label = pair_label,
     aggregate=TRUE
-  ) %>% filter(method == "cluster")
+  ) %>% filter(method == "household")
   
   # ggplot(out_1, aes(x = abs(diff.adj), y = final)) +
   #   geom_point(alpha = 0.7) +
@@ -419,10 +474,11 @@ ggsave(file.path(CONFIG$plot_dir, "theo3_national.pdf"), plot = theo,
   cov_by_grp_M2 <- get_cov_by_grp(lf_M2, admin_col = admin_col)
   areas <- unique(cov_by_grp_M1[[admin_col]])
   
-  results_more12 <- compute_results_more(lf_M1, lf_M2, areas, "cluster")
+  results_more12 <- compute_results_more(lf_M1, lf_M2, areas, "household")
   
   
   
+  theo_bd12<-abs(mean(results_more12$bd_theo))
   
   theo_ei12<-abs(mean(results_more12$theo_ei))
   bd12<-out_1_12$final
@@ -451,18 +507,27 @@ theo_df <- data.frame(
   theo  = c(theo_ei12,   theo_ei13)
 )
 
+# Theoretical points
+theo_bd_df <- data.frame(
+  group = c("M1 vs M2", "M1 vs M3"),
+  theo_bd  = c(theo_bd12,   theo_bd13)
+)
+
 theo<-ggplot(plot_df, aes(x = "", y = value)) +
   geom_boxplot(fill = "lightblue", width = 0.4, outlier.size = 1) +
   geom_point(data = theo_df,
              aes(x = "", y = theo),
              color = "red", shape = 18, size = 4) +
+  geom_point(data = theo_bd_df,
+             aes(x = "", y = theo_bd),
+             color = "blue", shape = 18, size = 4) +
   facet_wrap(~ group) +
   labs(title = "", x = "", y = "" ) +
   theme_bw()
 
 
 
-ggsave(file.path(CONFIG$plot_dir, paste0(d,"theo3_national_cluster.pdf") ), plot = theo,
+ggsave(file.path(CONFIG$plot_dir, paste0(d,"theo3_national.pdf") ), plot = theo,
        width = 8, height = 6, units = "in", dpi = 300)
 
 

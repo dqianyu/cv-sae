@@ -1,4 +1,8 @@
-res_path_note <- CONFIG$zm_res_d
+source(here::here("code", "figures", "_setup.R"))
+
+# PRE-SPECIFICATION — sample-size setting
+d             <- "LIT-3050"
+res_path_note <- file.path(CONFIG$zm_res_path, d)
 
 # =============================================================================
 # PRE-SPECIFICATION — set these before running
@@ -7,6 +11,10 @@ nn        <- 50               # cap on number of simulation replicates to keep
 admin_col <- "admin1.name"    # "admin1.name" (province) | "admin2.name.full" (district)
 # =============================================================================
 
+load(file.path(res_path_note, "S00S10D10.RData"))
+load(file.path(res_path_note, "S0S1D1.RData"))
+load(file.path(res_path_note, "L10.RData"))
+load(file.path(res_path_note, "L1.RData"))
 load(file.path(res_path_note, "O1.RData"))
 # load(file.path(res_path_note, "O10.RData"))
 
@@ -27,6 +35,7 @@ if (file.exists(qfile)) {
 }
 
 admin_col="admin1.name"
+pop <- S0[, c(admin_col, "population")]
 
 oracle_long <- oraclee1(S0, L1, admin_col = admin_col)
 

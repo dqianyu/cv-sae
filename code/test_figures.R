@@ -4,18 +4,22 @@
 # Run from the repo root:
 #   Rscript code/test_figures.R
 #
-# For each script in code/figures/, source it inside tryCatch() and record
-# pass / fail. plot_path.R is sourced first because it sets CONFIG.
-# After running, inspect $plot_dir (set in plot_path.R) for the rendered PDFs.
+# Sources code/figures/_setup.R first (libraries, CONFIG, helpers), then for
+# each script in code/figures/{reusable,one_off,real_data}/, sources it inside
+# tryCatch() and records pass / fail. PDFs / PNGs land in CONFIG$plot_dir.
 # =============================================================================
 
 options(warn = 1)
 library(here)
 
-setup_script   <- here("code", "figures", "plot_path.R")
-figure_scripts <- setdiff(
-  list.files(here("code", "figures"), pattern = "\\.R$", full.names = TRUE),
-  setup_script
+setup_script   <- here("code", "figures", "_setup.R")
+figure_scripts <- list.files(
+  c(here("code", "figures", "reusable"),
+    here("code", "figures", "one_off"),
+    here("code", "figures", "real_data")),
+  pattern = "\\.R$",
+  full.names = TRUE,
+  recursive = FALSE
 )
 
 # --- 1. setup ----------------------------------------------------------------
@@ -28,7 +32,7 @@ cat("    ", setup_status, "\n\n")
 
 # --- 2. figure scripts -------------------------------------------------------
 results <- data.frame(
-  script = basename(figure_scripts),
+  script = file.path(basename(dirname(figure_scripts)), basename(figure_scripts)),
   status = NA_character_,
   error  = NA_character_,
   stringsAsFactors = FALSE
@@ -36,9 +40,11 @@ results <- data.frame(
 
 for (i in seq_along(figure_scripts)) {
   s <- figure_scripts[i]
-  cat(sprintf(">>> [%d/%d] %s\n", i, length(figure_scripts), basename(s)))
+  cat(sprintf(">>> [%d/%d] %s\n", i, length(figure_scripts), results$script[i]))
   out <- tryCatch({
-    source(s, local = new.env())
+    # Source into the global environment so helper functions sourced earlier
+    # can see the variables each script defines (lexical scoping).
+    source(s)
     list(status = "OK", error = "")
   }, error = function(e) {
     list(status = "FAIL", error = conditionMessage(e))
@@ -54,7 +60,7 @@ for (i in seq_along(figure_scripts)) {
 cat("\n========== SUMMARY ==========\n")
 cat("setup:", setup_status, "\n")
 print(results, row.names = FALSE)
-cat("\nPDF files produced in plot_dir (",
+cat("\nPDF / PNG files produced in plot_dir (",
     tryCatch(CONFIG$plot_dir, error = function(e) "<unset>"), "):\n", sep = "")
 tryCatch(
   print(list.files(CONFIG$plot_dir, pattern = "\\.(pdf|png)$", recursive = TRUE)),

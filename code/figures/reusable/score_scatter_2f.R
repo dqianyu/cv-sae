@@ -1,4 +1,8 @@
+source(here::here("code", "figures", "_setup.R"))
 
+# PRE-SPECIFICATION — sample-size setting
+d             <- "LIT-3050"
+res_path_note <- file.path(CONFIG$zm_res_path, d)
 # =============================================================================
 # PRE-SPECIFICATION — set these before running
 # =============================================================================
@@ -13,6 +17,8 @@ admin_col <- "admin1.name"    # "admin1.name" (province) | "admin2.name.full" (d
 models_use<-c("M1","M2","M3")
 load(file.path(res_path_note, "S00S10D10.RData"))
 load(file.path(res_path_note, "S0S1D1.RData"))
+load(file.path(res_path_note, "L10.RData"))
+load(file.path(res_path_note, "L1.RData"))
 
 qfile  <- paste0(res_path_note, "/L3D3_2f_ALL.qs")
 has_5f <- file.exists(qfile)
@@ -163,6 +169,8 @@ ggsave(file.path(CONFIG$plot_dir, paste0(d,"score_scatter_national_2f.pdf") ), p
 models_use<-c("M1","M2","M3")
 load(file.path(res_path_note, "S00S10D10.RData"))
 load(file.path(res_path_note, "S0S1D1.RData"))
+load(file.path(res_path_note, "L10.RData"))
+load(file.path(res_path_note, "L1.RData"))
 
 qfile  <- paste0(res_path_note, "/L3D3_2f_ALL.qs")
 has_5f <- file.exists(qfile)

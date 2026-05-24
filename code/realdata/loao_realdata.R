@@ -32,18 +32,10 @@ source(here("code", "helpers", "helper.R"))
 source(here("code", "helpers", "help.real.R"))
 
 # Project paths
-source_path <- "/Users/qianyudong/Dropbox/binary_code/pcg/GATES"
-git_path    <- file.path(source_path, "SAE4LMIC")
+results_path <- here::here("Zambia_data", "ED_LITR_W_LIT", "2024")
 
-
-
-# Indicator and survey lists
-infolist      <- read.csv(here(git_path, "info", "infolist.csv"))
-surveys       <- read.csv(here(git_path, "info", "surveyslist.csv"))
-indicatorlist <- infolist$ID
-
-# Shape file and basic objects
-results_path <- file.path(source_path, "Gates-results/Results", "Zambia", 2024)
+# Shape file and basic objects produced by code/simulation/get_ED_LITR_W_LIT.R:
+# geo, poly.adm1, poly.adm2, cluster.info, admin.info1, admin.info2
 load(file.path(results_path, "basic.Rdata"))
 
 res_path  <- here("Zambia_results")
@@ -374,7 +366,7 @@ dd=  datainfo(
 weighted.mean(( lM3_ALL$modelres$res.admin1$mean - DD$res.admin1$direct.est)^2,lM3_ALL$modelres$admin.info$population)
 weighted.mean(( lM1_ALL$modelres$res.admin1$mean - DD$res.admin1$direct.est)^2,lM3_ALL$modelres$admin.info$population)
 
-plot.path<- "/Users/qianyudong/Dropbox/binary_code/pcg/modelcomparisonnew/plot"
+plot.path <- here::here("plot")
 
 
 ggsave(file.path(plot.path, "iid_ad1_loao_int.pdf" ), plot = iid_ad1_loao_int,
@@ -404,19 +396,13 @@ bym2_ad1_loao_int<-  intervalPlot(admin = 1, compare = TRUE,
   weighted.mean(( lM3_ALL_bym2$modelres$res.admin1$mean - DD$res.admin1$direct.est)^2,lM3_ALL$modelres$admin.info$population)
   weighted.mean(( lM1_ALL_bym2$modelres$res.admin1$mean - DD$res.admin1$direct.est)^2,lM3_ALL$modelres$admin.info$population)
   
-  plot.path<- "/Users/qianyudong/Dropbox/binary_code/pcg/modelcomparisonnew/plot"
+  plot.path <- here::here("plot")
   
   ggsave(file.path(plot.path, "bym2_ad1_loao_int.pdf" ), plot = bym2_ad1_loao_int,
          width = 8, height = 6, units = "in", dpi = 300)
   
   
-  
-  
-  # mean(( lM3_ALL_bym2$modelres$res.admin1$mean - DD$res.admin1$direct.est)^2)
-  # mean(( lM1_ALL_bym2$modelres$res.admin1$mean - DD$res.admin1$direct.est)^2)
-  # 
-  
-  
+   
   
   datainfo(
     data = data,
@@ -559,7 +545,7 @@ bym2_ad1_loao_int<-  intervalPlot(admin = 1, compare = TRUE,
                                       "LOAO: Over-smoothed"= lM3_2
                                     ))
 
-  plot.path<- "/Users/qianyudong/Dropbox/binary_code/pcg/modelcomparisonnew/plot"
+  plot.path <- here::here("plot")
   
   ggsave(file.path(plot.path, "bym2_ad1_loao_int.pdf" ), plot = bym2_ad1_loao_int,
          width = 8, height = 6, units = "in", dpi = 300)
