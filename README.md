@@ -90,13 +90,13 @@ Used to build the simulation sampling frame (one pixel per enumeration area).
 8. `code/realdata/loao_realdata.R` — LOAO on real data; Supplement G.
 
 
+### Plot
+9. Detail in /code/figures/PLOT_MENU.md
 
 
+## Reproducibility note
 
-## Reproducibility notes
 
-- DHS microdata cannot be ; use `get_ED_LITR_W_LIT.R` to recreate
-  the inputs locally.
 - Each figure script starts with a `PRE-SPECIFICATION` block exposing `d`,
   `nn` / `n_keep`, `admin_col`, and `method` where applicable.
 - The `reusable/` figure scripts are parametrized by `d`; rerun with a
