@@ -71,8 +71,8 @@ Used to build the simulation sampling frame (one pixel per enumeration area).
    `basic.Rdata` + indicator data.
 2. `code/simulation/get_worldpop_base_ZM.R` — converts WorldPop rasters into
    the sampling frame.
-3. `code/simulation/get_data_ZM.R` — draws synthetic surveys for one `d`
-   setting; writes to `Zambia_data/<d>/`.
+3. `code/simulation/get_data_ZM.R` — generate cluster-level population data;
+   writes to `Zambia_data/<d>/`
 4. `code/simulation/sim_province_ad1.R` — province-level (admin-1) simulation.
    Re-run with `d="LIT-3050"` (Main §4.2 + Supp S2/S3), then `d="LIT-3040"`
    (Supp S4/S5).
